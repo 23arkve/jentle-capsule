@@ -1,122 +1,57 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls, Environment } from '@react-three/drei';
+import HudOverlay from '@/components/HudOverlay';
+import CapsuleOne from '@/experiments/CapsuleOne';
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+const EXPERIMENTS = [
+  { id: '01', title: 'KIRA STAR', topText: 'JENTLE', bottomText: 'CAPSULE', component: CapsuleOne },
+  { id: '02', title: 'TOTEM STACK', topText: 'TACTILE', bottomText: 'MATTER', component: CapsuleOne },
+  { id: '03', title: 'POCKET BIT', topText: 'RETRO', bottomText: 'SYSTEM', component: CapsuleOne },
+];
+
+export default function App() {
+  const [activeId, setActiveId] = useState('01');
+  const [theme, setTheme] = useState('light');
+
+  const current = EXPERIMENTS.find((item) => item.id === activeId) || EXPERIMENTS[0];
+  const ActiveScene = current.component;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main className="app-shell" data-theme={theme}>
+      {/* Layer 1: Background Watermark */}
+      <div className="watermark-layer">CAPSULE // {current.id}</div>
 
-      <div className="ticks"></div>
+      {/* Layer 2: Depth-Layered Typography */}
+      <div className="split-typography">
+        <h1 className="headline-top-left">{current.topText}</h1>
+        <h2 className="headline-bottom-right">{current.bottomText}</h2>
+      </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {/* Layer 3: Persistent 3D Stage */}
+      <div className="canvas-layer">
+        <Canvas camera={{ position: [0, 0, 5], fov: 45 }} gl={{ alpha: true, antialias: true }}>
+          <ambientLight intensity={0.6} />
+          <directionalLight position={[4, 6, 5]} intensity={1.4} color="#ffffff" />
+          <pointLight position={[-4, -2, 3]} intensity={1.2} color="#ff77c8" />
+          <pointLight position={[4, 2, -2]} intensity={1.2} color="#7ef9ff" />
+          <Environment preset="city" />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          <ActiveScene />
+
+          <OrbitControls enablePan={false} minDistance={3} maxDistance={8} />
+        </Canvas>
+      </div>
+
+      {/* Layer 4: Your Custom HUD */}
+      <HudOverlay
+        experiments={EXPERIMENTS}
+        activeId={activeId}
+        onSelect={setActiveId}
+        theme={theme}
+        onToggleTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+      />
+    </main>
+  );
 }
-
-export default App
